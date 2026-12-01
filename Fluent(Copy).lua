@@ -4244,26 +4244,57 @@ local aa = {
                         end
 
                         local RunService = game:GetService("RunService")
-                        local fps = thm.BackgroundFPS or 5 -- 5 FPS = pas 10 detik untuk 50 gambar
-                        local interval = 1 / fps
-                        local elapsed = 0
-                        local currentFrame = 1
-                        local activePoolIdx = 1
-                        local im = x.InterfaceManager
+                local bgParent = x.Window.AcrylicPaint.Frame
+                if bgParent then
+                    local bgImg = bgParent:FindFirstChild("__ThemeBG")
+                    local bgVal = thm and thm.Background
+                    
+                    -- Putuskan koneksi RunService sebelumnya agar tidak menumpuk & bikin crash
+                    if getgenv()._FluentAnimBGConn then
+                        pcall(function() getgenv()._FluentAnimBGConn:Disconnect() end)
+                        getgenv()._FluentAnimBGConn = nil
+                    end
 
-                        local function preloadNextSlots(startFrame, startPoolIdx)
-                            for offset = 1, POOL_SIZE - 1 do
-                                local targetFrame = ((startFrame - 1 + offset) % 50) + 1
-                                local targetPool = ((startPoolIdx - 1 + offset) % POOL_SIZE) + 1
-                                local asset = bgVal[targetFrame]
-                                if asset and asset ~= "" and labels[targetPool].Image ~= asset then
-                                    labels[targetPool].Image = asset
+                    -- Fungsi pembantu untuk memasang aset ke ImageContent / Image secara aman
+                    local function applyAsset(imgLabel, asset)
+                        if not asset then return end
+                        if typeof(asset) == "Content" then
+                            pcall(function() imgLabel.ImageContent = asset end)
+                        else
+                            local str = tostring(asset)
+                            if str ~= "" then
+                                local ok = pcall(function()
+                                    imgLabel.ImageContent = Content.fromUri(str)
+                                end)
+                                if not ok then
+                                    imgLabel.Image = str
                                 end
                             end
                         end
+                    end
+
+                    if type(bgVal) == "table" then
+                        if not bgImg then
+                            bgImg = Instance.new("ImageLabel")
+                            bgImg.Name = "__ThemeBG"
+                            bgImg.Size = UDim2.fromScale(1,1)
+                            bgImg.BackgroundTransparency = 1
+                            bgImg.ScaleType = Enum.ScaleType.Crop
+                            bgImg.ZIndex = 0
+                            bgImg.Parent = bgParent
+                        end
+                        bgImg.ImageTransparency = thm.BackgroundTransparency or 0
+                        local im = x.InterfaceManager
+                        bgImg.Visible = not (im and im.Settings and im.Settings.DisableBG)
+
+                        local RunService = game:GetService("RunService")
+                        local fps = thm.BackgroundFPS or 5
+                        local interval = 1 / fps
+                        local elapsed = 0
+                        local frameIdx = 1
 
                         getgenv()._FluentAnimBGConn = RunService.Heartbeat:Connect(function(dt)
-                            if not poolFolder or not poolFolder.Parent or e(h).Theme ~= thm.Name then
+                            if not bgImg or not bgImg.Parent or e(h).Theme ~= thm.Name then
                                 if getgenv()._FluentAnimBGConn then
                                     getgenv()._FluentAnimBGConn:Disconnect()
                                     getgenv()._FluentAnimBGConn = nil
@@ -4271,56 +4302,40 @@ local aa = {
                                 return
                             end
 
-                            local masterVisible = not (im and im.Settings and im.Settings.DisableBG)
-                            if not masterVisible then
-                                for i = 1, POOL_SIZE do
-                                    labels[i].Visible = false
-                                end
-                                return
-                            end
+                            if not bgImg.Visible then return end
 
                             elapsed = elapsed + dt
                             if elapsed >= interval then
+                                -- Reset elapsed agar tidak melompat-lompat jika terjadi lag spike
                                 elapsed = elapsed % interval
-
-                                local nextPoolIdx = (activePoolIdx % POOL_SIZE) + 1
-                                local nextLabel = labels[nextPoolIdx]
-                                local currentAsset = bgVal[currentFrame]
-
-                                if currentAsset and currentAsset ~= "" then
-                                    if nextLabel.Image ~= currentAsset then
-                                        nextLabel.Image = currentAsset
-                                    end
-
-                                    if nextLabel.IsLoaded then
-                                        nextLabel.Visible = true
-                                        for i = 1, POOL_SIZE do
-                                            if i ~= nextPoolIdx then
-                                                labels[i].Visible = false
-                                            end
-                                        end
-                                        activePoolIdx = nextPoolIdx
-
-                                        currentFrame = (currentFrame % 50) + 1
-                                        preloadNextSlots(currentFrame, activePoolIdx)
-                                    end
-                                else
-                                    currentFrame = (currentFrame % 50) + 1
+                                
+                                local currentAsset = bgVal[frameIdx]
+                                if currentAsset then
+                                    applyAsset(bgImg, currentAsset)
+                                end
+                                
+                                frameIdx = frameIdx + 1
+                                if frameIdx > 50 then
+                                    frameIdx = 1
                                 end
                             end
                         end)
                     elseif bgVal and tostring(bgVal) ~= "" then
-                        local bgImg = Instance.new("ImageLabel")
-                        bgImg.Name = "__ThemeBG"
-                        bgImg.Size = UDim2.fromScale(1, 1)
-                        bgImg.BackgroundTransparency = 1
-                        bgImg.ScaleType = Enum.ScaleType.Crop
-                        bgImg.ZIndex = 0
-                        bgImg.Image = tostring(bgVal)
+                        if not bgImg then
+                            bgImg = Instance.new("ImageLabel")
+                            bgImg.Name = "__ThemeBG"
+                            bgImg.Size = UDim2.fromScale(1,1)
+                            bgImg.BackgroundTransparency = 1
+                            bgImg.ScaleType = Enum.ScaleType.Crop
+                            bgImg.ZIndex = 0
+                            bgImg.Parent = bgParent
+                        end
+                        applyAsset(bgImg, bgVal)
                         bgImg.ImageTransparency = thm.BackgroundTransparency or 0
-                        bgImg.Parent = bgParent
                         local im = x.InterfaceManager
                         bgImg.Visible = not (im and im.Settings and im.Settings.DisableBG)
+                    elseif bgImg then
+                        bgImg.Visible = false
                     end
                 end
             end
