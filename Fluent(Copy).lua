@@ -13230,7 +13230,7 @@ SUVORK5CYII=
         local aa, ab, ac, ad, ae = b(69)
 
         local bgFileName = "HalloweenSpriteSheet_v1.png"
-        local spriteUrl = "https://od.lk/d/ODhfMjE3MTk0MzNfR3VGRzg/c68ecba9-1d5e-4c86-915d-0a7c52cbc578.png"
+        local spriteUrl = "https://od.lk/d/ODhfMjE3MTk3MTZfblRkZUc/__commander_and_label_goddess_of_victory_nikke_drawn_by_jam_nandade__190ca76c250bfa254109944b5160d0c7-ezgif.com-gif-to-sprite-converter.png"
 
         local req = (syn and syn.request) or http_request or request
         local getAsset = getcustomasset or getgenv().getcustomasset or drawing_asset or getasset
@@ -13319,12 +13319,12 @@ SUVORK5CYII=
 
             Background = finalSpriteAsset,
             BackgroundSprite = {
-                Columns = 10,       -- 10 kolom (sesuai gambar)
+                Columns = 4,       -- 10 kolom (sesuai gambar)
                 Rows = 5,           -- 5 baris (sesuai gambar)
-                TotalFrames = 50,   -- Total 50 frame
-                SheetWidth = 1000,  -- Estimasi lebar (akan dikoreksi otomatis jika berbeda)
-                SheetHeight = 280,  -- Estimasi tinggi (akan dikoreksi otomatis jika berbeda)
-                FPS = 5             -- 50 frame / 5 FPS = pas 10 detik
+                TotalFrames = 20,   -- Total 50 frame
+                SheetWidth = 1024,  -- Estimasi lebar (akan dikoreksi otomatis jika berbeda)
+                SheetHeight = 1024,  -- Estimasi tinggi (akan dikoreksi otomatis jika berbeda)
+                FPS = 2             -- 50 frame / 5 FPS = pas 10 detik
             },
             BackgroundTransparency = 0,
             ThemeAccentColors = {Color3.fromRGB(255, 100, 0), Color3.fromRGB(155, 55, 220)},
