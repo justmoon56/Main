@@ -23,7 +23,6 @@ local a, b = {
                     {57, "ModuleScript", {"Galaxy"}},
                     {58, "ModuleScript", {"Cosmic"}},
                     {68, "ModuleScript", {"Summer"}},
-                    {69, "ModuleScript", {"Halloween"}}
                 }
             },
             {
@@ -284,7 +283,39 @@ local aa = {
             return z:find "%." and tonumber(z:sub(1, z:find "%." + A)) or z
         end
 
-        -- the prefix icon just dissapear and i change to the normal lucide icons
+--[[
+        This person just disappeared suddenly and I really asked him why he suddenly disappeared
+        local IconCache = {}
+        local IconURLs = {
+            lucide = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/lucide/dist/Icons.lua",
+            gravity = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/gravity/dist/Icons.lua",
+            solar = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/solar/dist/Icons.lua",
+            sfsymbols = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/sfsymbols/dist/Icons.lua",
+            craft = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/craft/dist/Icons.lua",
+            geist = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/geist/dist/Icons.lua",
+            hero = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/hero/dist/Icons.lua",
+            gmi = "https://raw.githubusercontent.com/StyearX/Icons/refs/heads/main/GoogleMaterialIcons/dist/Icons.lua",
+        }
+        local function LoadIconSource(prefix)
+            if IconCache[prefix] then return IconCache[prefix] end
+            local url = IconURLs[prefix]
+            if not url then return nil end
+            local ok, result = pcall(function()
+                return loadstring(game:HttpGet(url, true))()
+            end)
+            if not ok then
+                warn("[Icons] Failed to load '" .. prefix .. "': " .. tostring(result))
+                return nil
+            end
+            if result and result.Icons then
+                IconCache[prefix] = { _sprites = result.Spritesheets, _icons = result.Icons }
+            else
+                IconCache[prefix] = result
+            end
+            return IconCache[prefix]
+        end
+]]
+
         function x.GetIcon(z, A)
             local lucide = e(o.Icons).assets
             if lucide and lucide["lucide-" .. A] then return lucide["lucide-" .. A] end
@@ -1662,8 +1693,7 @@ local aa = {
             q.Window = s
             return q
         end
-        function q.Create(r, dialogOptions)
-            dialogOptions = dialogOptions or {}
+        function q.Create(r)
             local s = {Buttons = 0}
             s.TintFrame =
                 p(
@@ -1721,7 +1751,7 @@ local aa = {
                         Enum.FontWeight.SemiBold,
                         Enum.FontStyle.Normal
                     ),
-                    Text = dialogOptions.Title or "Dialog",
+                    Text = "Dialog",
                     TextColor3 = Color3.fromRGB(240, 240, 240),
                     TextSize = 22,
                     TextXAlignment = Enum.TextXAlignment.Left,
@@ -1732,49 +1762,13 @@ local aa = {
                     ThemeTag = {TextColor3 = "Text"}
                 }
             )
-
-            s.Content =
-                p(
-                "TextLabel",
-                {
-                    FontFace = Font.new(
-                        "rbxasset://fonts/families/GothamSSm.json",
-                        Enum.FontWeight.Regular,
-                        Enum.FontStyle.Normal
-                    ),
-                    Text = dialogOptions.Content or "",
-                    TextColor3 = Color3.fromRGB(200, 200, 200),
-                    TextSize = 13,
-                    TextXAlignment = Enum.TextXAlignment.Left,
-                    TextWrapped = true,
-                    Size = UDim2.new(1, -40, 0, 0),
-                    AutomaticSize = Enum.AutomaticSize.Y,
-                    Position = UDim2.fromOffset(20, 55),
-                    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-                    BackgroundTransparency = 1,
-                    ThemeTag = {TextColor3 = "SubText"}
-                }
-            )
-
-            local inputBox = nil
-            if dialogOptions.Input ~= nil then
-                local inputComp = e(k.Components.Textbox)(s.TintFrame, true)
-                inputBox = inputComp.Input
-                inputComp.Frame.Size = UDim2.new(1, -40, 0, 32)
-                inputComp.Frame.Position = UDim2.fromOffset(20, 95)
-                inputBox.PlaceholderText = type(dialogOptions.Input) == "string" and dialogOptions.Input ~= "" and dialogOptions.Input or "Enter reason..."
-                inputBox.Text = ""
-            end
-
             s.Scale = p("UIScale", {Scale = 1})
             local v, w = m.SpringMotor(1.1, s.Scale, "Scale")
-
-            local dialogHeight = dialogOptions.Input ~= nil and 220 or 165
             s.Root =
                 p(
                 "CanvasGroup",
                 {
-                    Size = UDim2.fromOffset(340, dialogHeight),
+                    Size = UDim2.fromOffset(300, 165),
                     AnchorPoint = Vector2.new(0.5, 0.5),
                     Position = UDim2.fromScale(0.5, 0.5),
                     GroupTransparency = 1,
@@ -1786,15 +1780,9 @@ local aa = {
                     p("UIStroke", {Transparency = 0.5, ThemeTag = {Color = "DialogBorder"}}),
                     s.Scale,
                     s.Title,
-                    s.Content,
                     s.ButtonHolderFrame
                 }
             )
-
-            if inputBox then
-                inputBox.Parent.Parent.Parent = s.Root
-            end
-
             local x, y = m.SpringMotor(1, s.Root, "GroupTransparency")
             function s.Open(z)
                 e(k).DialogOpen = true
@@ -1808,14 +1796,15 @@ local aa = {
                 u(1)
                 y(1)
                 w(1.1)
-                pcall(function() s.Root.UIStroke:Destroy() end)
+                s.Root.UIStroke:Destroy()
                 task.wait(0.15)
                 s.TintFrame:Destroy()
             end
             function s.Button(z, A, B)
                 s.Buttons = s.Buttons + 1
                 A = A or "Button"
-                B = B or function() end
+                B = B or function()
+                    end
                 local C = e(k.Components.Button)("", s.ButtonHolder, true)
                 C.Title.Text = A
                 for D, E in next, s.ButtonHolder:GetChildren() do
@@ -1826,10 +1815,7 @@ local aa = {
                 m.AddSignal(
                     C.Frame.MouseButton1Click,
                     function()
-                        local inputText = inputBox and inputBox.Text or nil
-                        e(k):SafeCallback(function()
-                            B(inputText)
-                        end)
+                        e(k):SafeCallback(B)
                         pcall(
                             function()
                                 s:Close()
@@ -4044,42 +4030,92 @@ local aa = {
                 end)
                 v.Root:Destroy()
             end
+            u.ActiveWindow = v
             local M = e(p.Dialog):Init(v)
             function v.Dialog(N, O)
-                local P = M:Create(O)
-                P.Title.Text = O.Title
-                local contentY = O.Input ~= nil and 95 or 60
+                local P = M:Create()
+                P.Title.Text = O.Title or "Dialog"
                 local Q =
                     s(
                     "TextLabel",
                     {
                         FontFace = Font.new "rbxasset://fonts/families/GothamSSm.json",
-                        Text = O.Content,
+                        Text = O.Content or "",
                         TextColor3 = Color3.fromRGB(240, 240, 240),
                         TextSize = 14,
+                        TextWrapped = true,
                         TextXAlignment = Enum.TextXAlignment.Left,
                         TextYAlignment = Enum.TextYAlignment.Top,
-                        Size = UDim2.new(1, -40, 1, 0),
-                        Position = UDim2.fromOffset(20, contentY),
+                        Size = UDim2.new(1, -40, 0, 40),
+                        Position = UDim2.fromOffset(20, 56),
                         BackgroundTransparency = 1,
                         Parent = P.Root,
-                        ClipsDescendants = false,
                         ThemeTag = {TextColor3 = "Text"}
                     }
                 )
-                local baseHeight = O.Input ~= nil and 220 or 165
+
+                local dialogTextBox = nil
+                local extraHeight = 0
+
+                if O.Input ~= nil then
+                    local inputBoxFrame = s("Frame", {
+                        Size = UDim2.new(1, -40, 0, 34),
+                        Position = UDim2.fromOffset(20, 102),
+                        Parent = P.Root,
+                        ThemeTag = {BackgroundColor3 = "DialogInput"}
+                    }, {
+                        s("UICorner", {CornerRadius = UDim.new(0, 6)}),
+                        s("UIStroke", {Transparency = 0.4, Thickness = 1, ThemeTag = {Color = "DialogInputLine"}})
+                    })
+
+                    dialogTextBox = s("TextBox", {
+                        FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json"),
+                        Text = tostring(O.Input or ""),
+                        PlaceholderText = O.Placeholder or "Write reason here...",
+                        TextSize = 13,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        ClearTextOnFocus = false,
+                        Size = UDim2.new(1, -20, 1, 0),
+                        Position = UDim2.fromOffset(10, 0),
+                        BackgroundTransparency = 1,
+                        Parent = inputBoxFrame,
+                        ThemeTag = {TextColor3 = "Text", PlaceholderColor3 = "SubText"}
+                    })
+                    extraHeight = 45
+                end
+
                 s(
                     "UISizeConstraint",
-                    {MinSize = Vector2.new(300, baseHeight), MaxSize = Vector2.new(620, math.huge), Parent = P.Root}
+                    {MinSize = Vector2.new(320, 165 + extraHeight), MaxSize = Vector2.new(620, math.huge), Parent = P.Root}
                 )
-                P.Root.Size = UDim2.fromOffset(Q.TextBounds.X + 40, baseHeight)
-                if Q.TextBounds.X + 40 > v.Size.X.Offset - 120 then
-                    P.Root.Size = UDim2.fromOffset(v.Size.X.Offset - 120, baseHeight)
-                    Q.TextWrapped = true
-                    P.Root.Size = UDim2.fromOffset(v.Size.X.Offset - 120, Q.TextBounds.Y + (O.Input ~= nil and 180 or 150))
+                
+                local calcWidth = math.clamp(Q.TextBounds.X + 40, 320, math.max(340, v.Size.X.Offset - 120))
+                Q.Size = UDim2.new(1, -40, 0, math.max(24, Q.TextBounds.Y + 6))
+                if dialogTextBox and dialogTextBox.Parent then
+                    dialogTextBox.Parent.Position = UDim2.fromOffset(20, 62 + Q.Size.Y.Offset)
                 end
-                for R, S in next, O.Buttons do
-                    P:Button(S.Title, S.Callback)
+
+                local totalH = 62 + Q.Size.Y.Offset + extraHeight + 82
+                P.Root.Size = UDim2.fromOffset(calcWidth, math.max(165, totalH))
+
+                local buttonsList = O.Buttons or {}
+                if #buttonsList == 0 and O.Callback then
+                    buttonsList = {
+                        {Title = "Confirm", Callback = O.Callback},
+                        {Title = "Cancel"}
+                    }
+                end
+
+                for R, S in next, buttonsList do
+                    P:Button(S.Title, function()
+                        if S.Callback then
+                            if dialogTextBox then
+                                S.Callback(dialogTextBox.Text)
+                            else
+                                S.Callback()
+                            end
+                        end
+                    end)
                 end
                 P:Open()
             end
@@ -4254,187 +4290,24 @@ local aa = {
                 if thm and thm.ButtonGradient then getgenv().ButtonGradients = thm.ButtonGradient end
                 local bgParent = x.Window.AcrylicPaint.Frame
                 if bgParent then
+                    local bgImg = bgParent:FindFirstChild("__ThemeBG")
                     local bgVal = thm and thm.Background
-                    local spriteCfg = thm and thm.BackgroundSprite
-                    local im = x.InterfaceManager
-                    local masterVisible = not (im and im.Settings and im.Settings.DisableBG)
-                    local baseTransp = (thm and thm.BackgroundTransparency) or 0
-
-                    local function setImg(lbl, asset)
-                        if not asset then return end
-                        if typeof(asset) == "Content" then
-                            pcall(function() lbl.ImageContent = asset end)
-                        else
-                            local s = tostring(asset)
-                            if s ~= "" then
-                                lbl.Image = s
-                            end
+                    if bgVal and tostring(bgVal) ~= "" then
+                        if not bgImg then
+                            bgImg = Instance.new("ImageLabel")
+                            bgImg.Name = "__ThemeBG"
+                            bgImg.Size = UDim2.fromScale(1,1)
+                            bgImg.BackgroundTransparency = 1
+                            bgImg.ScaleType = Enum.ScaleType.Crop
+                            bgImg.ZIndex = 0
+                            bgImg.Parent = bgParent
                         end
-                    end
-
-                    local function getDeviceTextureDims()
-                        local origW = (spriteCfg and spriteCfg.SheetWidth) or 3888
-                        local origH = (spriteCfg and spriteCfg.SheetHeight) or 7300
-                        local UserInputService = game:GetService("UserInputService")
-                        local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-
-                        local maxTexLimit = (spriteCfg and spriteCfg.MaxTextureSize) or (isMobile and 1024 or 4096)
-                        local maxSide = math.max(origW, origH)
-                        if maxSide > maxTexLimit then
-                            local scale = maxTexLimit / maxSide
-                            return (origW * scale), (origH * scale)
-                        end
-                        return origW, origH
-                    end
-
-                    if spriteCfg and bgVal and tostring(bgVal) ~= "" then
-                        local cols = 6
-                        local rows = 20
-                        local totalFrames = spriteCfg.TotalFrames or 120
-                        local texW = 545.36
-                        local texH = 1024
-                        local frameW = texW / cols
-                        local frameH = texH / rows
-                        local rectSize = Vector2.new(frameW, frameH)
-                        local spriteTransp = 0.3
-
-                        local existingBase = bgParent:FindFirstChild("__ThemeSpriteBase")
-                        local existingFade = bgParent:FindFirstChild("__ThemeSpriteFade")
-
-                        if getgenv()._FluentAnimBGActiveTheme == thm.Name and existingBase and existingFade then
-                            setImg(existingBase, bgVal)
-                            setImg(existingFade, bgVal)
-                            existingBase.ImageRectSize = rectSize
-                            existingFade.ImageRectSize = rectSize
-                            existingBase.ZIndex = 1
-                            existingFade.ZIndex = 1
-                            existingBase.ImageTransparency = spriteTransp
-                            existingBase.Visible = masterVisible
-                            existingFade.Visible = masterVisible
-                        else
-                            if getgenv()._FluentAnimBGConn then
-                                pcall(function() getgenv()._FluentAnimBGConn:Disconnect() end)
-                                getgenv()._FluentAnimBGConn = nil
-                            end
-                            for _, childName in ipairs({"__ThemeBG", "__ThemeSpriteBG", "__ThemeSpriteBase", "__ThemeSpriteFade"}) do
-                                local old = bgParent:FindFirstChild(childName)
-                                if old then old:Destroy() end
-                            end
-
-                            local baseImg = Instance.new("ImageLabel")
-                            baseImg.Name = "__ThemeSpriteBase"
-                            baseImg.AnchorPoint = Vector2.new(0.5, 0.5)
-                            baseImg.Position = UDim2.fromScale(0.5, 0.5)
-                            baseImg.Size = UDim2.fromScale(1, 1)
-                            baseImg.BackgroundTransparency = 1
-                            baseImg.ScaleType = Enum.ScaleType.Crop
-                            baseImg.ZIndex = 1
-                            baseImg.Active = false
-                            baseImg.Selectable = false
-                            baseImg.ImageTransparency = spriteTransp
-                            baseImg.Visible = masterVisible
-                            baseImg.ImageRectSize = rectSize
-                            baseImg.ImageRectOffset = Vector2.new(0, 0)
-                            setImg(baseImg, bgVal)
-                            baseImg.Parent = bgParent
-
-                            local fadeImg = Instance.new("ImageLabel")
-                            fadeImg.Name = "__ThemeSpriteFade"
-                            fadeImg.AnchorPoint = Vector2.new(0.5, 0.5)
-                            fadeImg.Position = UDim2.fromScale(0.5, 0.5)
-                            fadeImg.Size = UDim2.fromScale(1, 1)
-                            fadeImg.BackgroundTransparency = 1
-                            fadeImg.ScaleType = Enum.ScaleType.Crop
-                            fadeImg.ZIndex = 0
-                            fadeImg.Active = false
-                            fadeImg.Selectable = false
-                            fadeImg.ImageTransparency = 1
-                            fadeImg.Visible = masterVisible
-                            fadeImg.ImageRectSize = rectSize
-                            fadeImg.ImageRectOffset = Vector2.new(frameW, 0)
-                            setImg(fadeImg, bgVal)
-                            fadeImg.Parent = bgParent
-
-                            getgenv()._FluentAnimBGActiveTheme = thm.Name
-
-                            local RunService = game:GetService("RunService")
-                            local fps = spriteCfg.FPS or 12
-                            local interval = 1 / fps
-                            local elapsed = 0
-                            local currentFrame = 0
-                            local useFade = (spriteCfg.SmoothFade == true)
-
-                            local function getFrameOffset(idx)
-                                local c = idx % cols
-                                local r = math.floor(idx / cols)
-                                return Vector2.new(c * frameW, r * frameH)
-                            end
-
-                            getgenv()._FluentAnimBGConn = RunService.RenderStepped:Connect(function(dt)
-                                if not baseImg or not baseImg.Parent or getgenv()._FluentAnimBGActiveTheme ~= thm.Name then
-                                    if getgenv()._FluentAnimBGConn then
-                                        getgenv()._FluentAnimBGConn:Disconnect()
-                                        getgenv()._FluentAnimBGConn = nil
-                                    end
-                                    return
-                                end
-
-                                local isVis = not (im and im.Settings and im.Settings.DisableBG)
-                                baseImg.Visible = isVis
-                                fadeImg.Visible = isVis
-                                if not isVis then return end
-
-                                elapsed = elapsed + dt
-                                if elapsed >= interval then
-                                    elapsed = elapsed % interval
-                                    currentFrame = (currentFrame + 1) % totalFrames
-                                    local nextFrame = (currentFrame + 1) % totalFrames
-
-                                    baseImg.ImageRectSize = rectSize
-                                    baseImg.ImageRectOffset = getFrameOffset(currentFrame)
-
-                                    fadeImg.ImageRectSize = rectSize
-                                    fadeImg.ImageRectOffset = getFrameOffset(nextFrame)
-                                end
-
-                                if useFade then
-                                    local progress = elapsed / interval
-                                    fadeImg.ImageTransparency = 1 - ((1 - spriteTransp) * progress)
-                                else
-                                    fadeImg.ImageTransparency = 1
-                                end
-                            end)
-                        end
-                    else
-                        if getgenv()._FluentAnimBGConn then
-                            pcall(function() getgenv()._FluentAnimBGConn:Disconnect() end)
-                            getgenv()._FluentAnimBGConn = nil
-                        end
-                        getgenv()._FluentAnimBGActiveTheme = nil
-                        for _, childName in ipairs({"__ThemeSpriteBG", "__ThemeSpriteBase", "__ThemeSpriteFade"}) do
-                            local old = bgParent:FindFirstChild(childName)
-                            if old then old:Destroy() end
-                        end
-
-                        local bgImg = bgParent:FindFirstChild("__ThemeBG")
-                        if bgVal and tostring(bgVal) ~= "" then
-                            if not bgImg then
-                                bgImg = Instance.new("ImageLabel")
-                                bgImg.Name = "__ThemeBG"
-                                bgImg.Size = UDim2.fromScale(1, 1)
-                                bgImg.BackgroundTransparency = 1
-                                bgImg.ScaleType = Enum.ScaleType.Crop
-                                bgImg.ZIndex = 0
-                                bgImg.Active = false
-                                bgImg.Selectable = false
-                                bgImg.Parent = bgParent
-                            end
-                            setImg(bgImg, bgVal)
-                            bgImg.ImageTransparency = baseTransp
-                            bgImg.Visible = masterVisible
-                        elseif bgImg then
-                           bgImg.Visible = false
-                        end
+                        bgImg.Image = tostring(bgVal)
+                        bgImg.ImageTransparency = thm.BackgroundTransparency or 0
+                        local im=x.InterfaceManager
+                        bgImg.Visible = not (im and im.Settings and im.Settings.DisableBG)
+                    elseif bgImg then
+                        bgImg.Visible = false
                     end
                 end
             end
@@ -10263,7 +10136,7 @@ SUVORK5CYII=
                         end)
                     end
                 else
-                    if not isCreator and not isVerified then
+                    if not isCreator or isVerified then
                         local reportBtn = j("TextButton", {
                             Size = UDim2.fromOffset(20, 20),
                             Position = UDim2.new(1, 0, 0, 0),
@@ -10274,44 +10147,131 @@ SUVORK5CYII=
                         })
                         CreateSpriteIcon(reportBtn, "flag", UDim2.fromOffset(13, 13), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), "SubText")
                         i.AddSignal(reportBtn.MouseButton1Click, function()
-                            local win = lib and lib.Window or (d and d.Library and d.Library.Window)
-                            if win then
-                                win:Dialog({
-                                    Title = "Report User",
-                                    Content = "Please enter the reason for reporting this user:",
-                                    Input = "Enter report reason...",
-                                    Buttons = {
-                                        {
-                                            Title = "Submit",
-                                            Callback = function(reason)
-                                                local finalReason = (reason and reason ~= "") and reason or "No reason provided"
-                                                local reporterUsername = (lp and lp.Name) or "Player"
-                                                task.spawn(function()
-                                                    FirebasePut(FIREBASE_BASE, "/reports/" .. userIdStr, {
-                                                        reportedBy = reporterUsername,
-                                                        reporterId = lp and lp.UserId or 0,
-                                                        message = messageText,
-                                                        reason = finalReason,
-                                                        timestamp = os.time()
+                            local FluentLib = e(h)
+                            local win = FluentLib and FluentLib.ActiveWindow
+                            if not (win and win.Dialog) then return end
+
+                            win:Dialog({
+                                Title = "Report User",
+                                Content = "Why are you reporting " .. displayName .. " (@" .. tostring(username) .. ")?",
+                                Input = "",
+                                Placeholder = "Example: Saying toxic/bad words in chat...",
+                                Buttons = {
+                                    {
+                                        Title = "Submit Report",
+                                        Callback = function(reasonText)
+                                            reasonText = tostring(reasonText or ""):gsub("^%s+", ""):gsub("%s+$", "")
+                                            local lowerReason = reasonText:lower()
+
+                                            local invalidReasons = {
+                                                ["idk"] = true,
+                                                ["idk just report him"] = true,
+                                                ["just report"] = true,
+                                                ["report"] = true,
+                                                ["test"] = true,
+                                                ["testing"] = true,
+                                                ["none"] = true,
+                                                ["nothing"] = true,
+                                                ["gabut"] = true,
+                                                ["iseng"] = true,
+                                                ["tolol"] = true,
+                                                ["stupid"] = true
+                                            }
+
+                                            if #reasonText < 6 or invalidReasons[lowerReason] or not reasonText:match("%a%a%a") then
+                                                FluentLib:Notify({
+                                                    Title = "Report Rejected",
+                                                    Content = "Please write a clear and specific reason (e.g., \"He/She said bad words to me\"). Short or unclear reasons are not accepted.",
+                                                    Type = "Error",
+                                                    Icon = "triangle-alert",
+                                                    Duration = 5
+                                                })
+                                                return
+                                            end
+
+                                            local reporterUsername = (lp and lp.Name) or "Player"
+                                            local reportDate = os.date("%Y-%m-%d %H:%M:%S", os.time())
+                                            local webhookUrl = n.Webhook or "URL_WEBHOOK_DISCORD_KAMU_DISINI"
+
+                                            local embedPayload = {
+                                                content = "",
+                                                embeds = {{
+                                                    title = "Chat User Report",
+                                                    color = 16724787,
+                                                    fields = {
+                                                        {
+                                                            name = "Reported User",
+                                                            value = string.format(
+                                                                "**Username:** %s\n**DisplayName:** %s\n**UserId:** %d",
+                                                                tostring(username),
+                                                                tostring(displayName),
+                                                                userId
+                                                            ),
+                                                            inline = false
+                                                        },
+                                                        {
+                                                            name = "Reason",
+                                                            value = reasonText,
+                                                            inline = false
+                                                        },
+                                                        {
+                                                            name = "Reported Message",
+                                                            value = tostring(messageText),
+                                                            inline = false
+                                                        },
+                                                        {
+                                                            name = "Reported By & Date",
+                                                            value = string.format(
+                                                                "**Reporter:** %s (%d)\n**Date:** %s",
+                                                                reporterUsername,
+                                                                lp and lp.UserId or 0,
+                                                                reportDate
+                                                            ),
+                                                            inline = false
+                                                        }
+                                                    }
+                                                }}
+                                            }
+
+                                            task.spawn(function()
+                                                FirebasePut(FIREBASE_BASE, "/reports/" .. userIdStr, {
+                                                    reportedBy = reporterUsername,
+                                                    reporterId = lp and lp.UserId or 0,
+                                                    message = messageText,
+                                                    reason = reasonText,
+                                                    date = reportDate,
+                                                    timestamp = os.time()
+                                                })
+                                                FirebasePut(FIREBASE_BASE, "/blocked/" .. localUserIdStr .. "/" .. userIdStr, true)
+
+                                                if webhookUrl ~= "" and webhookUrl ~= "URL_WEBHOOK_DISCORD_KAMU_DISINI" then
+                                                    HttpRequest({
+                                                        Url = webhookUrl,
+                                                        Method = "POST",
+                                                        Headers = { ["Content-Type"] = "application/json" },
+                                                        Body = game:GetService("HttpService"):JSONEncode(embedPayload)
                                                     })
-                                                    FirebasePut(FIREBASE_BASE, "/blocked/" .. localUserIdStr .. "/" .. userIdStr, true)
-                                                end)
-                                                blockedUsers[userIdStr] = true
-                                                bubble:Destroy()
-                                                UpdateEmptyState() -- Sesuaikan dengan nama fungsi refresh list kamu
-                                                if win.Notify then
-                                                    win:Notify({Title = "Reported", Content = "User successfully reported.", Duration = 3})
                                                 end
-                                            end
-                                        },
-                                        {
-                                            Title = "Cancel",
-                                            Callback = function()
-                                            end
-                                        }
+                                            end)
+
+                                            FluentLib:Notify({
+                                                Title = "Report Sent",
+                                                Content = "Thank you! Your report against " .. displayName .. " has been submitted.",
+                                                Type = "Success",
+                                                Icon = "circle-check",
+                                                Duration = 5
+                                            })
+
+                                            blockedUsers[userIdStr] = true
+                                            bubble:Destroy()
+                                            UpdateEmptyState()
+                                        end
+                                    },
+                                    {
+                                        Title = "Cancel"
                                     }
-                                })
-                            end
+                                }
+                            })
                         end)
 
                         local blockBtn = j("TextButton", {
@@ -11975,7 +11935,7 @@ SUVORK5CYII=
         local aa, ab, ac, ad, ae = b(47)
         local af = {
             Names = {
-                "Darker", "Ash Gray", "Red", "Halloween", "Cyanic", "Arctic Frost", "Amber Glow", "Deep Violet", "Neon Cyber", "Neon Purple", "Royal Blue", "Deep Ocean", "RGB", "Orange", "Charcoal", "Pearl White", "Summer", "Midnight Blue", "Galaxy Purple", "Cosmic Violet", "Cotton Candy"
+                "Darker", "Ash Gray", "Red", "Cyanic", "Arctic Frost", "Amber Glow", "Deep Violet", "Neon Cyber", "Neon Purple", "Royal Blue", "Deep Ocean", "RGB", "Orange", "Charcoal", "Pearl White", "Summer", "Midnight Blue", "Galaxy Purple", "Cosmic Violet", "Cotton Candy"
             }
         }
         for ag, ah in next, ab:GetChildren() do
@@ -13262,7 +13222,7 @@ SUVORK5CYII=
         local req = (syn and syn.request) or http_request or request
         local getAsset = getcustomasset or getgenv().getcustomasset or drawing_asset or getasset
         
-        if writefile and readfile and  req and getAsset then
+        if writefile and readfile and req and getAsset then
             local fileExists = pcall(function() return readfile(bgFileName) end)
             
             if not fileExists then
@@ -13344,172 +13304,11 @@ SUVORK5CYII=
             },
             
             Background = finalImageAsset,
-            BackgroundTransparency = 0.35,
+            BackgroundTransparency = 0,
             ThemeAccentColors = {Color3.fromRGB(255, 170, 40), Color3.fromRGB(0, 150, 200)},
             ViewportBackground = Color3.fromRGB(15, 15, 20),
             ViewportBackgroundImages = true,
             DropdownOutsideWindowBackground = Color3.fromRGB(35, 35, 35),
-            DropdownOutsideWindowBackgroundImages = true
-        }
-    end,
-    [69] = function()
-        local aa, ab, ac, ad, ae = b(69)
-
-        local bgFileName = "HalloweenHD_Final_v8.jpg"
-        local spriteUrl = "https://od.lk/d/ODhfMjE3MzI1MzFfVndMdWU/__commander_and_label_goddess_of_victory_nikke_drawn_by_jam_nandade__190ca76c250bfa254109944b5160d0c7-ezgif.com-gif-to-sprite-converter.jpg"
-
-        local req = (syn and syn.request) or http_request or request
-        local getAsset = getcustomasset or getgenv().getcustomasset or drawing_asset or getasset
-        local finalSpriteAsset = nil
-
-        local function isValidJpgFile(path)
-            if not (isfile and isfile(path)) then return false end
-            if not readfile then return true end
-            local ok, data = pcall(function() return readfile(path) end)
-            if ok and type(data) == "string" and #data > 1024 then
-                local isJpg = (string.sub(data, 1, 3) == "\255\216\255")
-                data = nil
-                return isJpg
-            end
-            return false
-        end
-
-        if getAsset then
-            if isValidJpgFile(bgFileName) then
-                local okAsset, asset = pcall(function() return getAsset(bgFileName) end)
-                if okAsset and asset and asset ~= "" then
-                    finalSpriteAsset = asset
-                end
-            else
-                if isfile and isfile(bgFileName) and delfile then
-                    pcall(function() delfile(bgFileName) end)
-                end
-
-                if writefile and req then
-                    task.spawn(function()
-                        local headers = {
-                            ["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                            ["Accept"] = "image/jpeg,image/*,*/*;q=0.8",
-                            ["Referer"] = "https://od.lk/"
-                        }
-
-                        local ok, response = pcall(function()
-                            return req({ Url = spriteUrl, Method = "GET", Headers = headers })
-                        end)
-
-                        if ok and response and (response.StatusCode == 301 or response.StatusCode == 302) and response.Headers then
-                            local nextUrl = response.Headers["Location"] or response.Headers["location"]
-                            if nextUrl and nextUrl ~= "" then
-                                ok, response = pcall(function()
-                                    return req({ Url = nextUrl, Method = "GET", Headers = headers })
-                                end)
-                            end
-                        end
-
-                        if ok and response and response.StatusCode == 200 and type(response.Body) == "string" and #response.Body > 1024 then
-                            if string.sub(response.Body, 1, 3) == "\255\216\255" then
-                                local okWrite = pcall(function()
-                                    writefile(bgFileName, response.Body)
-                                end)
-                                response.Body = nil
-                                task.wait(0.1)
-
-                                if okWrite and isValidJpgFile(bgFileName) then
-                                    local okAsset, asset = pcall(function() return getAsset(bgFileName) end)
-                                    if okAsset and asset and asset ~= "" then
-                                        local thm = getgenv().Fluent_Themes and getgenv().Fluent_Themes["Halloween"]
-                                        if thm then
-                                            thm.Background = asset
-                                        end
-                                        if getgenv().Fluent and getgenv().Fluent.Theme == "Halloween" then
-                                            getgenv().Fluent:SetTheme("Halloween")
-                                        end
-                                    end
-                                end
-                            else
-                                response.Body = nil
-                                warn("[Fluent] OpenDrive mengembalikan HTML/bukan file JPG yang valid.")
-                            end
-                        end
-                    end)
-                end
-            end
-        end
-
-        return {
-            Name = "Halloween",
-            Accent = Color3.fromRGB(255, 100, 0),
-            AcrylicMain = Color3.fromRGB(24, 24, 28),
-            AcrylicBorder = Color3.fromRGB(45, 45, 52),
-            AcrylicGradient = ColorSequence.new(Color3.fromRGB(22, 22, 26), Color3.fromRGB(15, 15, 18)),
-            AcrylicNoise = 0.9,
-            TitleBarLine = Color3.fromRGB(42, 42, 48),
-            Tab = Color3.fromRGB(110, 35, 165),
-            Element = Color3.fromRGB(85, 25, 130),
-            ElementBorder = Color3.fromRGB(28, 28, 33),
-            InElementBorder = Color3.fromRGB(210, 80, 0),
-            ElementTransparency = 0.85,
-            ToggleSlider = Color3.fromRGB(255, 100, 0),
-            ToggleToggled = Color3.fromRGB(255, 255, 255),
-            SliderRail = Color3.fromRGB(110, 35, 165),
-            DropdownFrame = Color3.fromRGB(95, 30, 145),
-            DropdownHolder = Color3.fromRGB(24, 24, 28),
-            DropdownBorder = Color3.fromRGB(70, 20, 110),
-            DropdownOption = Color3.fromRGB(255, 100, 0),
-            Keybind = Color3.fromRGB(85, 25, 130),
-            Input = Color3.fromRGB(75, 20, 115),
-            InputFocused = Color3.fromRGB(14, 14, 17),
-            InputIndicator = Color3.fromRGB(255, 100, 0),
-            Dialog = Color3.fromRGB(24, 24, 28),
-            DialogHolder = Color3.fromRGB(18, 18, 22),
-            DialogHolderLine = Color3.fromRGB(210, 80, 0),
-            DialogButton = Color3.fromRGB(85, 25, 130),
-            DialogButtonBorder = Color3.fromRGB(210, 80, 0),
-            DialogBorder = Color3.fromRGB(180, 65, 0),
-            DialogInput = Color3.fromRGB(30, 30, 36),
-            DialogInputLine = Color3.fromRGB(255, 100, 0),
-            Text = Color3.fromRGB(255, 245, 240),
-            SubText = Color3.fromRGB(195, 160, 225),
-            Hover = Color3.fromRGB(255, 100, 0),
-            HoverChange = 0.06,
-            ShineEnabled = true,
-            Shine = {
-                Speed = 0.5,
-                RotationSpeed = 23,
-                ColorSequence = ColorSequence.new({
-                    ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 18, 110)),
-                    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 100, 0)),
-                    ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 18, 110))
-                })
-            },
-            StrokeShine = true,
-            StrokeDark = Color3.fromRGB(45, 45, 52),
-            ButtonGradient = {
-                Background = ColorSequence.new({
-                    ColorSequenceKeypoint.new(0, Color3.fromRGB(75, 28, 0)),
-                    ColorSequenceKeypoint.new(1, Color3.fromRGB(65, 15, 105))
-                }),
-                Stroke = ColorSequence.new({
-                    ColorSequenceKeypoint.new(0, Color3.fromRGB(155, 55, 220)),
-                    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 100, 0)),
-                    ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 35, 165))
-                })
-            },
-            Background = finalSpriteAsset,
-            BackgroundSprite = {
-                Columns = 6,
-                Rows = 18,
-                TotalFrames = 108,
-                SheetWidth = 3888,
-                SheetHeight = 7300,
-                FPS = 14,
-                SmoothFade = false
-            },
-            BackgroundTransparency = 1,
-            ThemeAccentColors = {Color3.fromRGB(255, 100, 0), Color3.fromRGB(155, 55, 220)},
-            ViewportBackground = Color3.fromRGB(16, 16, 20),
-            ViewportBackgroundImages = true,
-            DropdownOutsideWindowBackground = Color3.fromRGB(22, 22, 26),
             DropdownOutsideWindowBackgroundImages = true
         }
     end,
