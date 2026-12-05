@@ -12098,7 +12098,7 @@ SUVORK5CYII=
         local aa, ab, ac, ad, ae = b(47)
         local af = {
             Names = {
-                "Darker", "Ash Gray", "Red", "Cyanic", "Arctic Frost", "Amber Glow", "Deep Violet", "Neon Cyber", "Neon Purple", "Royal Blue", "Deep Ocean", "RGB", "Orange", "Charcoal", "Pearl White", "Summer", "Midnight Blue", "Galaxy Purple", "Cosmic Violet", "Cotton Candy"
+                "Darker", "Ash Gray", "Red", "Cyanic", "Halloween", "Arctic Frost", "Amber Glow", "Deep Violet", "Neon Cyber", "Neon Purple", "Royal Blue", "Deep Ocean", "RGB", "Orange", "Charcoal", "Pearl White", "Summer", "Midnight Blue", "Galaxy Purple", "Cosmic Violet", "Cotton Candy"
             }
         }
         for ag, ah in next, ab:GetChildren() do
