@@ -2536,6 +2536,8 @@ return {
 	["folder-open-linear"] = "rbxassetid://97968548604083",
 	["folder-open-outline"] = "rbxassetid://131398457035782",
 	["folder-outline"] = "rbxassetid://71570466760550",
+    ["fast-forward-right-bold"] = "rbxassetid://94977071893880",
+	["fast-forward-left-bold"] = "rbxassetid://133900072724909",
 	["folder-path-connect-bold"] = "rbxassetid://73283047662646",
 	["folder-path-connect-bold-duotone"] = "rbxassetid://127108352519964",
 	["folder-path-connect-broken"] = "rbxassetid://128092646369497",
